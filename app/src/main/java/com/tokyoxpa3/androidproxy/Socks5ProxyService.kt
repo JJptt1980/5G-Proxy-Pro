@@ -958,6 +958,11 @@ class Socks5ProxyService : Service() {
     private fun updateStatus(status: ProxyStatus) {
         currentStatus = status
         try { onStatusChanged?.invoke(status) } catch (e: Exception) {}
+        // GW 版的快速設定方塊（只有 debug 才有這個元件；release 找不到就略過）跟著更新
+        try {
+            android.service.quicksettings.TileService.requestListeningState(
+                this, android.content.ComponentName(this, "com.tokyoxpa3.androidproxy.ProTileService"))
+        } catch (e: Exception) {}
     }
 
     private fun failStop(message: String?) {
