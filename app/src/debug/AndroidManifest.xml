@@ -24,6 +24,13 @@
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
+
+        <!-- 長按方塊直接打開 Pro 主畫面（不是系統的「應用程式資訊」）。會和 main 的 DebugActivity 宣告合併。 -->
+        <activity android:name="com.tokyoxpa3.androidproxy.DebugActivity">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>
