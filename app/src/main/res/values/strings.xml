@@ -43,6 +43,8 @@
     <string name="status_refreshing">🔄 Refreshing...</string>
     <string name="notification_proxying">🚀 5G SOCKS5 Proxying</string>
     <string name="notification_init_network">Initializing 5G Network...</string>
+    <string name="notification_clients_fmt">Connected (%1$d): %2$s</string>
+    <string name="notification_no_clients">No devices connected</string>
     <string name="notification_locked_format">Locked 5G - Listening Port %1$d</string>
     <string name="notification_restarting">🔄 Cellular IP Changed - Auto Restarting Proxy</string>
     <string name="notification_waiting_network">📡 5G Network Lost - Waiting to Reconnect</string>

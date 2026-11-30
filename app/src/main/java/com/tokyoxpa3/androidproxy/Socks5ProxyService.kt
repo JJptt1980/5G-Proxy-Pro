@@ -445,6 +445,10 @@ class Socks5ProxyService : Service() {
                 try {
                     if (isProxyRunning) ClientTracker.tick(applicationContext)
                     else if (ClientTracker.clients.isNotEmpty()) ClientTracker.reset()
+                    // 常駐通知跟著「誰連進來」即時更新（只在正常運作、內容有變時才重發）
+                    if (runningNotifPort != null && currentStatus == ProxyStatus.RUNNING) {
+                        notifyRunning(runningNotifPort!!, onlyIfChanged = true)
+                    }
                 } catch (e: Throwable) { Log.w(TAG, "client tick failed", e) }
                 try { idleWakeLockTick() } catch (e: Throwable) { Log.w(TAG, "idle wakelock tick failed", e) }
             }
@@ -521,10 +525,31 @@ class Socks5ProxyService : Service() {
         nm.createNotificationChannel(channel)
     }
     
-    private fun createNotification(title: String, text: String): Notification {
+    /** 目前正常運作時顯示的常駐通知用哪個 Port；顯示其他訊息（警告、等待網路）時為 null，不讓裝置清單蓋掉警告。 */
+    @Volatile private var runningNotifPort: Int? = null
+    private var lastRunningText: String? = null
+
+    /** 「5G 代理運作中」常駐通知：第一行是誰連進來，展開後再看鎖定 5G 與 Port。 */
+    private fun notifyRunning(port: Int, onlyIfChanged: Boolean = false) {
+        val active = ClientTracker.clients.filter { it.active }
+        val who = if (active.isEmpty()) getString(R.string.notification_no_clients)
+            else getString(R.string.notification_clients_fmt, active.size,
+                active.joinToString("、") { ClientTracker.displayName(applicationContext, it) })
+        val text = who + "\n" + getString(R.string.notification_locked_format, port)
+        if (onlyIfChanged && text == lastRunningText) return
+        val n = createNotification(getString(R.string.status_proxy_running), who, text)
+        runningNotifPort = port
+        lastRunningText = text
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, n)
+    }
+
+    private fun createNotification(title: String, text: String, bigText: String? = null): Notification {
+        if (bigText == null) { runningNotifPort = null; lastRunningText = null }
         val intent = Intent(this, DebugActivity::class.java)
         val pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL_ID).setContentTitle(title).setContentText(text)
+            .apply { if (bigText != null) style = Notification.BigTextStyle().bigText(bigText) }
+            .setOnlyAlertOnce(true)
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setOngoing(true).build()
     }
     
@@ -949,8 +974,7 @@ class Socks5ProxyService : Service() {
                 }
 
                 updateStatus(ProxyStatus.RUNNING)
-                val nm = getSystemService(NotificationManager::class.java)
-                nm.notify(NOTIFICATION_ID, createNotification(getString(R.string.status_proxy_running), getString(R.string.notification_locked_format, port)))
+                notifyRunning(port)
             } catch (e: Exception) { failStop(e.message) } finally { engineStarting = false }
         }
     }
@@ -1077,8 +1101,7 @@ class Socks5ProxyService : Service() {
             if (currentStatus == ProxyStatus.PAUSED) {
                 serviceScope.launch {
                     updateStatus(ProxyStatus.RUNNING)
-                    val nm = getSystemService(NotificationManager::class.java)
-                    nm.notify(NOTIFICATION_ID, createNotification(getString(R.string.status_proxy_running), getString(R.string.notification_locked_format, port)))
+                    notifyRunning(port)
                 }
             }
         } else {
