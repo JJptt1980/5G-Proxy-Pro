@@ -25,7 +25,7 @@
 - 方塊圖示換新（2026-11-30，1.8.7／37）：原本是一般的 Wi-Fi 扇形，換成 Gemini 畫、總機挑的「5G＋外擴弧線」白色剪影（app/src/debug/res/drawable-*dpi/ic_qs_pro.png，原圖在 personal-hub/inbox/qs-tile-B-gemini.png）。X200 Pro 實測：亮著＝淺色圓底藍色圖示，關掉＝深色圓底白色圖示，點方塊關、開都正常。
 - 方塊圖示裁邊（2026-11-30，1.8.8／38）：原圖四邊留了約 15% 空白，裁到貼齊圖形（0%）。實測發現第三方方塊圖示被系統固定畫在 24dp 框裡（做成 30dp 的圖也一樣，AdGuard 同大小），vivo 自己的直向鎖定約 29dp；「5G＋弧線」又是扁的，所以高度還是比系統圖示小。要更大只能改成接近正方形的構圖（要重畫）。
 - 方塊圖示第二版（2026-11-30，1.8.9／39）：換成總機選的正方形構圖（弧線在 5G 右上、字加粗、邊界約 2%，原圖 personal-hub/inbox/qs-tile2-B-gemini.png）。X200 Pro 實測：圖示塞滿 24dp 框（約 78px），直向鎖定約 95px；差距來自系統給第三方方塊的框比較小。
-- 長按方塊開 App（2026-11-30，1.9.0／40，未發版）：debug manifest 給 DebugActivity 加 QS_TILE_PREFERENCES，長按「5G Pro」方塊直接開 Pro 主畫面（原本是系統的應用程式資訊）。已編譯、合併後 manifest 確認；X200 Pro 實測還沒做（使用者睡覺、手機還給他，等早上同意）。
+- 長按方塊開 App（2026-11-30，1.9.0／40）：debug manifest 給 DebugActivity 加 QS_TILE_PREFERENCES，長按「5G Pro」方塊直接開 Pro 主畫面（原本是系統的應用程式資訊）。已編譯、合併後 manifest 確認；X200 Pro 實測（2026-12-01）：長按方塊開的是 Pro 主畫面 DebugActivity，按返回回到原本的 App。這次安裝 vivo 要求指紋驗證，由使用者按。
 
 ## 已定案的決定
 - 不做「降 targetSdk 用 netlink 讀 MAC」（2026-11-24 決定）：鑽 Android 限制、可能影響通知與前景服務；認裝置靠 Client 報名 ID → IP 最後一段 → 猜品牌。
@@ -43,7 +43,6 @@
 - `upstream` = https://github.com/tokyoxpa3/5G-Proxy-Pro （原專案）
 
 ## 下一步
-- 1.9.0 長按方塊開 App：X200 Pro 實測後發測試版。
 - 「誰在用」自動認裝置，依序做：（A 已完成）→ B（已完成） Client 打招呼時報上 ID → D 看網域猜品牌（完成，熱點實機待測）。
 - 實機測試：X200 Pro 開熱點跑 Pro GW，平板用 Client GW 填 gateway 連線。
 
